@@ -94,7 +94,7 @@ it('leaves repository, node and replacements of team kits to their base kit', fu
     }
 });
 
-it("keeps lock files and vet.json out of team smials, because team kits share their base kit's", function () {
+it("keeps lock files out of team smials, because team kits share their base kit's", function () {
     $teamSmials = array_filter(
         array_map('basename', File::directories(base_path('smials'))),
         fn (string $smial): bool => $smial === 'teams' || str_starts_with($smial, 'teams-'),
@@ -105,9 +105,9 @@ it("keeps lock files and vet.json out of team smials, because team kits share th
     foreach ($teamSmials as $smial) {
         $found = array_filter(
             File::allFiles(base_path("smials/{$smial}"), hidden: true),
-            fn (SplFileInfo $file): bool => in_array($file->getFilename(), ['composer.lock', 'pnpm-lock.yaml', 'vet.json'], true),
+            fn (SplFileInfo $file): bool => in_array($file->getFilename(), ['composer.lock', 'pnpm-lock.yaml'], true),
         );
 
-        expect(array_map(fn (SplFileInfo $file): string => $file->getRelativePathname(), $found))->toBe([], "smials/{$smial} holds a lock file or vet.json");
+        expect(array_map(fn (SplFileInfo $file): string => $file->getRelativePathname(), $found))->toBe([], "smials/{$smial} holds a lock file");
     }
 });

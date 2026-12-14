@@ -26,7 +26,7 @@ Hobbiton is where every Shire Studio Laravel starter kit is grown. Each kit is r
 | Svelte Teams | The Svelte kit with teams, delivered as an overlay of the Svelte repository | None, ships with Svelte |
 | Livewire Teams | The Livewire kit with teams, delivered as an overlay of the Livewire repository | None, ships with Livewire |
 
-Every kit ships the same tooling: Pint (PHP and Blade), Rector, PHPStan at level max, Pest with 100% code and type coverage, Laravel Vet, Boost guidelines and the `.ai` rules. Kits with a frontend add Vite Plus (oxlint and oxfmt) and a TypeScript check.
+Every kit ships the same tooling: Pint (PHP and Blade), Rector, PHPStan at level max, Pest with 100% code and type coverage, a two day Composer cooldown, Boost guidelines and the `.ai` rules. Kits with a frontend add Vite Plus (oxlint and oxfmt) and a TypeScript check.
 
 ## Smials
 
@@ -98,7 +98,7 @@ A team kit is a kit with a `base`, such as `api-teams`, whose base is `api`. It 
 
 The overlay lives in `.starter-kit/teams/` in the base kit's repository. `manifest.json` holds `{"version": 1, "deleted": [...]}`, and `files/` holds every file the team kit adds or changes. Paths the base kit's `.gitattributes` marks `export-ignore`, such as `README.md` and `art/`, are left out, since a created project never has them. Applying it means copying `files/` over the project, removing the `deleted` paths, then removing `.starter-kit/`. `php artisan pack --kit=api --to=dir` raises the base kit and writes the overlay into it. Packing a team kit is refused, so pack its base kit instead. `raise` never writes the overlay.
 
-Team kits share their base kit's lock files and `vet.json`, because teams add no dependencies.
+Team kits share their base kit's lock files, because teams add no dependencies.
 
 ### Inertia Team Kits
 
@@ -128,16 +128,16 @@ Every override of a base file is recorded in `team-overrides.json`, with a hash 
 
 ### Harvesting
 
-`composer harvest` is the weekly dependency update. Run it in a terminal, since Vet asks questions along the way. It works in two phases, so every question comes first and you can walk away while the kits are tested.
+`composer harvest` is the weekly dependency update. It asks no questions, so you can walk away while it runs. It works in two phases.
 
 1. **Update.** Hobbiton itself (on a full run) and then each kit runs `composer update`, `composer bump` and, for kits with a frontend, taze for patches and minors followed by `pnpm update`. Each kit is updated in `raised/<kit>` and tended back into `smials/`.
 2. **Survey.** Every updated kit and its team kit are surveyed with `--tend`, and Hobbiton's own `composer test` runs on a full run.
 
 Team kits are not updated, since they share their base kit's lock files. They are surveyed after their base kit.
 
-Vet asks about each new release once per run. A release you trust in one kit is trusted in every later kit that installs it. A release you leave unticked is held at its current version in every kit for the rest of the run, and the rest of the update goes ahead.
+Releases younger than two days are held back. Composer does this through the cooldown policy (`policy.cooldown` in each `composer.json`), pnpm through `minimumReleaseAge` in `pnpm-workspace.yaml`, and taze through its maturity period. A release still in its cooldown is picked up by a later harvest.
 
-Nothing that needs a decision is applied. At the end, harvest lists the majors (including a minor of a `0.x` package), any deliberate holds (a Composer constraint without a caret, or an exact catalog pin) with what is available, the releases you declined, any difference between the Inertia kits' PHP versions, and `minimumReleaseAgeExclude` entries that no longer match a locked version. Upgrade those by hand.
+Nothing that needs a decision is applied. At the end, harvest lists the majors (including a minor of a `0.x` package), any deliberate holds (a Composer constraint without a caret, or an exact catalog pin) with what is available, any difference between the Inertia kits' PHP versions, and `minimumReleaseAgeExclude` entries that no longer match a locked version. Upgrade those by hand.
 
 Harvest refuses to start when a kit in `raised/`, or its team kit, has changes that are not yet in `smials/`, since raising would destroy them. It never commits, so review the changes and commit them yourself.
 
@@ -145,9 +145,9 @@ Harvest refuses to start when a kit in `raised/`, or its team kit, has changes t
 
 `composer deliver -- --vue` packs the Vue kit with its team overlay, if it has one, and mirrors it into `../laravel-starter-kit-vue` (or the folder in `HOBBITON_DELIVER_DIR`). With no flags it delivers every base kit. Asking for a team kit such as `--api-teams` is an error, since it is delivered with its base kit. It keeps that checkout's `.git`, `.env`, `vendor` and `node_modules`, and never commits or pushes.
 
-## Lock Files and Vet
+## Lock Files
 
-Each kit keeps its own `composer.lock`, `pnpm-lock.yaml` and `vet.json` in its top smial, since the kits resolve different packages. The Inertia kits share `vet.json` in `inertia` because their PHP dependencies are identical. Run `composer harvest` for the routine update. After changing a `composer.json` or `package.json` by hand, run `composer survey -- --tend` to refresh the lock files.
+Each kit keeps its own `composer.lock` and `pnpm-lock.yaml` in its top smial, since the kits resolve different packages. The Inertia kits share `composer.json` in `inertia` because their PHP dependencies are identical. Run `composer harvest` for the routine update. After changing a `composer.json` or `package.json` by hand, run `composer survey -- --tend` to refresh the lock files.
 
 ## Artwork
 
