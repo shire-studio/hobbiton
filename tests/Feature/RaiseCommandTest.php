@@ -79,6 +79,21 @@ it('keeps installs and local state when raising again', function () {
         ->and("{$this->path}/stale.txt")->not->toBeFile();
 });
 
+it('keeps a kept file inside a folder it clears', function () {
+    raise('blade', $this->path);
+
+    File::put("{$this->path}/database/database.sqlite", 'kept');
+    File::put("{$this->path}/database/stale.sql", 'gone');
+    File::ensureDirectoryExists("{$this->path}/resources/views/vendor/acme");
+    File::put("{$this->path}/resources/views/vendor/acme/stale.blade.php", 'gone');
+
+    raise('blade', $this->path);
+
+    expect(File::get("{$this->path}/database/database.sqlite"))->toBe('kept')
+        ->and("{$this->path}/database/stale.sql")->not->toBeFile()
+        ->and("{$this->path}/resources/views/vendor/acme")->not->toBeDirectory();
+});
+
 it('rejects unknown kits', function () {
     $this->artisan('raise', ['--kit' => 'angular', '--to' => $this->path])->assertFailed();
 });

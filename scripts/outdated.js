@@ -13,7 +13,7 @@ const bare = version => version.replace(/^[\^~]/, '');
 
 /**
  * The selected kits plus every sibling when any sibling is selected, in manifest order. The Inertia kits share
- * composer.json and vet.json, so updating one of them alone would leave the others' locks behind.
+ * composer.json, so updating one of them alone would leave the others' locks behind.
  */
 export function withSiblings(selected, names, siblings) {
     const expanded = selected.some(name => siblings.includes(name)) ? [...selected, ...siblings] : selected;

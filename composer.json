@@ -6,14 +6,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.5.0",
-        "laravel/framework": "^13.43",
-        "laravel/prompts": "^0.3.27"
+        "laravel/framework": "^13.46",
+        "laravel/prompts": "^0.3.29"
     },
     "require-dev": {
         "laravel/pint": "^1.32.3",
-        "laravel/vet": "^0.2.1",
         "mockery/mockery": "^1.6.15",
-        "pestphp/pest": "^5.3.7"
+        "pestphp/pest": "^5.4.0"
     },
     "autoload": {
         "psr-4": {
@@ -33,6 +32,7 @@
         "lint": "pint --parallel",
         "test": [
             "pint --parallel --test",
+            "pnpm exec oxlint --deny-warnings scripts tests/scripts",
             "pest",
             "node --test tests/scripts/*.test.js"
         ],
@@ -59,9 +59,13 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "policy": {
+            "cooldown": {
+                "period": "2 days"
+            }
+        },
         "allow-plugins": {
-            "pestphp/pest-plugin": true,
-            "laravel/vet": true
+            "pestphp/pest-plugin": true
         }
     },
     "minimum-stability": "stable",

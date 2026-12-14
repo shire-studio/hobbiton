@@ -26,6 +26,7 @@ const git = (dir, ...gitArgs) => run('git', ['-c', 'user.name=Hobbiton', '-c', '
  * Run each step of the kit's composer test with Pint and Pest TIA caches cleared, so a survey never passes on stale results.
  * Pint caches in the system temp directory, so the run gets a fresh one. TIA keeps its state under ~/.pest/tia,
  * which Pest's own Storage::purge() clears for the kit. The Browser suite is skipped, so surveys need no Playwright browsers.
+ * The unit suite turns on Xdebug's coverage mode, as CI does, since a local Xdebug is often loaded with its mode off.
  */
 async function surveyCold(dir) {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hobbiton-survey-'));
@@ -35,9 +36,11 @@ async function surveyCold(dir) {
 
     try {
         for (const step of steps) {
-            const extra = step === 'test:unit' ? ['--', '--exclude-testsuite=Browser'] : [];
+            const unit = step === 'test:unit';
+            const extra = unit ? ['--', '--exclude-testsuite=Browser'] : [];
+            const coverage = unit ? { XDEBUG_MODE: 'coverage' } : {};
 
-            await run('composer', [step, ...extra], { cwd: dir, env: { ...process.env, TMPDIR: tmpDir } });
+            await run('composer', [step, ...extra], { cwd: dir, env: { ...process.env, TMPDIR: tmpDir, ...coverage } });
         }
     } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true });

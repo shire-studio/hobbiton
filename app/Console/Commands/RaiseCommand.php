@@ -79,16 +79,27 @@ class RaiseCommand extends Command
     {
         File::ensureDirectoryExists($path);
 
-        foreach (File::allFiles($path, hidden: true) as $file) {
-            if (! $this->kept($file->getRelativePathname())) {
-                File::delete($file->getPathname());
+        // Kept folders such as vendor and node_modules are skipped whole, since listing their files exhausts memory.
+        foreach (array_diff(scandir($path) ?: [], ['.', '..']) as $entry) {
+            if ($this->kept($entry)) {
+                continue;
             }
-        }
 
-        foreach (array_reverse(File::directories($path)) as $directory) {
-            if (! $this->kept(basename($directory))) {
-                $this->deleteEmptyDirectories($directory);
+            $entryPath = "{$path}/{$entry}";
+
+            if (! File::isDirectory($entryPath)) {
+                File::delete($entryPath);
+
+                continue;
             }
+
+            foreach (File::allFiles($entryPath, hidden: true) as $file) {
+                if (! $this->kept("{$entry}/{$file->getRelativePathname()}")) {
+                    File::delete($file->getPathname());
+                }
+            }
+
+            $this->deleteEmptyDirectories($entryPath);
         }
     }
 
